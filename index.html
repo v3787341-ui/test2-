@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#667eea">
+<title>Тест: Страны Азии, Африки и Латинской Америки</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100dvh;
+    padding: 12px;
+    padding-top: calc(12px + env(safe-area-inset-top));
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    display: flex; justify-content: center; align-items: flex-start;
+    font-size: 16px;
+  }
+  .container {
+    background: #fff; border-radius: 16px; padding: 22px 18px;
+    max-width: 680px; width: 100%;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  }
+  h1 { color: #333; margin-bottom: 8px; font-size: 20px; line-height: 1.3; }
+  .progress {
+    color: #666; margin: 14px 0 8px; font-size: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .bar { height: 6px; background: #eee; border-radius: 3px; margin-bottom: 18px; overflow: hidden; }
+  .bar > div { height: 100%; background: #667eea; transition: width .3s; }
+  .part {
+    display: inline-block; background: #667eea; color: #fff;
+    font-size: 12px; font-weight: 600; padding: 3px 10px;
+    border-radius: 20px; margin-bottom: 10px; text-transform: uppercase;
+  }
+  .question { font-size: 17px; font-weight: 600; color: #222; margin-bottom: 16px; line-height: 1.45; }
+  .option {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; margin-bottom: 10px;
+    border: 2px solid #ddd; border-radius: 12px;
+    cursor: pointer; transition: all .15s; background: #fff;
+    font-size: 16px; min-height: 52px; user-select: none; -webkit-user-select: none;
+  }
+  .option:active { transform: scale(0.98); }
+  .option.selected { border-color: #667eea; background: #eef0ff; }
+  .option.correct { border-color: #28a745; background: #d4edda; }
+  .option.wrong { border-color: #dc3545; background: #f8d7da; }
+  .option.disabled { cursor: default; }
+  .mark {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid #bbb; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 14px; color: transparent;
+  }
+  .option.selected .mark { border-color: #667eea; background: #667eea; color: #fff; }
+  .option.correct .mark { border-color: #28a745; background: #28a745; color: #fff; }
+  .option.wrong .mark { border-color: #dc3545; background: #dc3545; color: #fff; }
+  textarea, input[type="text"] {
+    width: 100%; padding: 14px; border: 2px solid #ddd;
+    border-radius: 12px; font-size: 16px; font-family: inherit;
+    resize: vertical; min-height: 80px;
+  }
+  textarea:focus, input[type="text"]:focus { outline: none; border-color: #667eea; }
+  .feedback {
+    margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+    font-weight: 600; display: none; font-size: 15px; line-height: 1.45;
+  }
+  .feedback.correct { background: #d4edda; color: #155724; display: block; }
+  .feedback.wrong { background: #f8d7da; color: #721c24; display: block; }
+  .feedback.partial { background: #fff3cd; color: #856404; display: block; }
+  button {
+    width: 100%; background: #667eea; color: #fff; border: none;
+    padding: 16px; border-radius: 12px; font-size: 17px; font-weight: 600;
+    cursor: pointer; margin-top: 14px; min-height: 52px; transition: background .15s;
+  }
+  button:active { background: #5568d3; }
+  button.secondary { background: #eee; color: #333; }
+  .result { text-align: center; padding: 10px 0; }
+  .result h2 { margin-bottom: 12px; color: #333; font-size: 22px; }
+  .score { font-size: 56px; font-weight: bold; margin: 16px 0; }
+  .score.good { color: #28a745; }
+  .score.bad { color: #dc3545; }
+  .result p { margin-bottom: 8px; color: #444; }
+  @media (min-width: 600px) { body { align-items: center; padding: 20px; } .container { padding: 30px; } }
+</style>
+</head>
+<body>
+<div class="container" id="app"></div>
+
+<script>
+const questions = [
+  { part: "А", type: "single", question: "1. Какая организация выдавала мандаты на управление бывшими колониями Германии и Турции после Первой мировой войны?",
+    options: ["Организация Объединенных Наций", "Лига Наций", "Антанта", "Великое национальное собрание"], correct: 1 },
+  { part: "А", type: "single", question: "2. Какой метод борьбы был главным в идеологии гандизма?",
+    options: ["Вооруженное восстание и партизанская война", "Ненасильственное сопротивление и гражданское неповиновение", "Политические убийства и террор", "Экономическая блокада со стороны соседних стран"], correct: 1 },
+  { part: "А", type: "single", question: "3. Какую форму правления провозгласил Мустафа Кемаль в Турции в 1923 году?",
+    options: ["Конституционную монархию", "Исламский халифат", "Республику", "Военную диктатуру"], correct: 2 },
+  { part: "А", type: "single", question: "4. Какая главная проблема мешала Китаю успешно модернизироваться в межвоенный период?",
+    options: ["Отсутствие полезных ископаемых", "Внутренняя раздробленность и борьба за власть между политическими силами", "Полный запрет на иностранные инвестиции", "Война с Индией"], correct: 1 },
+  { part: "А", type: "single", question: "5. В какой стране в 1912 году была создана Национальная партия (Гоминьдан)?",
+    options: ["В Японии", "В Индии", "В Китае", "В Турции"], correct: 2 },
+  { part: "А", type: "single", question: "6. В какой части света в межвоенный период произошли военные перевороты и установились диктатуры (например, в Бразилии)?",
+    options: ["В Европе", "В Азии", "В Латинской Америке", "В Африке"], correct: 2 },
+  { part: "Б", type: "multi", question: "7. Какие из перечисленных реформ были проведены Мустафой Кемалем в Турции? (4 правильных варианта)",
+    options: ["Упразднение халифата", "Введение арабского алфавита вместо латинского", "Запрет многожёнства", "Предоставление женщинам избирательных прав", "Введение шариатского судопроизводства", "Введение европейского календаря"],
+    correct: [0, 2, 3, 5] },
+  { part: "Б", type: "multi", question: "8. Какие из перечисленных стран и регионов в межвоенный период пережили значительные изменения, связанные с ростом национального самосознания и усилением движений за независимость?",
+    options: ["Страны Азии", "Страны Африки", "Страны Латинской Америки", "Страны Западной Европы", "Австралия и Океания"],
+    correct: [0, 1, 2] },
+  { part: "В", type: "text", question: "9. Кто возглавил национально-освободительное движение в Индии и как называлась его идеология?",
+    keywords: [["ганд"], ["гандизм", "ненасил", "сатьяграх"]],
+    hint: "Фамилия лидера и название идеологии" },
+  { part: "В", type: "text", question: "10. Какую фамилию принял Мустафа Кемаль в 1934 году и что она означает?",
+    keywords: [["ататюрк"], ["отец турок", "отец турции", "отец всех турок"]],
+    hint: "Фамилия и её перевод" }
+];
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+let scores = new Array(questions.length).fill(0);
+let answered = false;
+
+const app = document.getElementById('app');
+const letters = ['А','Б','В','Г','Д','Е','Ж','З'];
+
+function renderQuestion() {
+  answered = false;
+  const q = questions[current];
+  const percent = Math.round((current / questions.length) * 100);
+  const saved = answers[current];
+
+  let bodyHtml = '';
+
+  if (q.type === "single") {
+    bodyHtml = `<div id="options">` + q.options.map((opt, i) => `
+      <div class="option" data-i="${i}">
+        <div class="mark">${letters[i]}</div><span>${opt}</span>
+      </div>`).join('') + `</div>`;
+  } else if (q.type === "multi") {
+    bodyHtml = `<div style="font-size:14px;color:#888;margin-bottom:10px;">Можно выбрать несколько вариантов</div>
+      <div id="options">` + q.options.map((opt, i) => `
+      <div class="option" data-i="${i}">
+        <div class="mark">${i+1}</div><span>${opt}</span>
+      </div>`).join('') + `</div>`;
+  } else {
+    bodyHtml = `<textarea id="textAnswer" placeholder="Введите ответ...">${saved && saved.text ? saved.text : ''}</textarea>
+      <div style="font-size:13px;color:#888;margin-top:8px;">💡 ${q.hint}</div>`;
+  }
+
+  app.innerHTML = `
+    <h1>Контрольный тест: страны Азии, Африки и Латинской Америки</h1>
+    <div class="progress">
+      <span>Вопрос ${current + 1} из ${questions.length}</span>
+      <span>Баллов: ${scores.reduce((a,b)=>a+b,0)}</span>
+    </div>
+    <div class="bar"><div style="width:${percent}%"></div></div>
+    <span class="part">Часть ${q.part}</span>
+    <div class="question">${q.question}</div>
+    ${bodyHtml}
+    <div class="feedback" id="feedback"></div>
+    <button id="nextBtn" style="display:none;">Далее →</button>
+    <button id="checkBtn">Проверить</button>
+  `;
+
+  if (q.type === "single" || q.type === "multi") {
+    document.querySelectorAll('.option').forEach(el => {
+      el.addEventListener('click', () => toggleOption(el, q));
+    });
+  }
+
+  document.getElementById('checkBtn').onclick = checkAnswer;
+  document.getElementById('nextBtn').onclick = nextQuestion;
+}
+
+function toggleOption(el, q) {
+  if (answered) return;
+  const i = +el.dataset.i;
+  if (q.type === "single") {
+    document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    answers[current] = { selected: [i] };
+  } else {
+    el.classList.toggle('selected');
+    const selected = [...document.querySelectorAll('.option.selected')].map(o => +o.dataset.i);
+    answers[current] = { selected };
+  }
+}
+
+function checkAnswer() {
+  if (answered) return;
+  const q = questions[current];
+  const feedback = document.getElementById('feedback');
+  const checkBtn = document.getElementById('checkBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  let got = 0;
+  let max = 1;
+  let isCorrect = false;
+  let partial = false;
+
+  if (q.type === "single") {
+    const sel = answers[current] ? answers[current].selected[0] : null;
+    if (sel === null) { alert('Выберите вариант ответа'); return; }
+    document.querySelectorAll('.option').forEach((el, i) => {
+      el.classList.add('disabled');
+      el.classList.remove('selected');
+      if (i === q.correct) el.classList.add('correct');
+      if (i === sel && sel !== q.correct) el.classList.add('wrong');
+    });
+    isCorrect = sel === q.correct;
+    got = isCorrect ? 1 : 0;
+  } else if (q.type === "multi") {
+    const sel = answers[current] ? answers[current].selected : [];
+    if (sel.length === 0) { alert('Выберите хотя бы один вариант'); return; }
+    document.querySelectorAll('.option').forEach((el, i) => {
+      el.classList.add('disabled');
+      el.classList.remove('selected');
+      const isRight = q.correct.includes(i);
+      const isSel = sel.includes(i);
+      if (isRight) el.classList.add('correct');
+      if (isSel && !isRight) el.classList.add('wrong');
+    });
+    max = q.correct.length;
+    const hits = sel.filter(i => q.correct.includes(i)).length;
+    const misses = sel.filter(i => !q.correct.includes(i)).length;
+    got = Math.max(0, hits - misses);
+    isCorrect = hits === q.correct.length && misses === 0;
+    partial = got > 0 && !isCorrect;
+  } else {
+    const text = document.getElementById('textAnswer').value.trim();
+    if (!text) { alert('Введите ответ'); return; }
+    answers[current] = { text };
+    const lower = text.toLowerCase();
+    let matched = 0;
+    q.keywords.forEach(group => {
+      if (group.some(k => lower.includes(k))) matched++;
+    });
+    max = q.keywords.length;
+    got = matched;
+    isCorrect = matched === q.keywords.length;
+    partial = matched > 0 && !isCorrect;
+    document.getElementById('textAnswer').disabled = true;
+  }
+
+  scores[current] = got;
+
+  if (isCorrect) {
+    feedback.className = 'feedback correct';
+    feedback.innerHTML = '✅ Правильно! ' + (got > 1 ? `(${got}/${max})` : '');
+  } else if (partial) {
+    feedback.className = 'feedback partial';
+    feedback.innerHTML = `⚠️ Частично верно (${got}/${max}). Правильный ответ: <b>${getCorrectText(q)}</b>`;
+  } else {
+    feedback.className = 'feedback wrong';
+    feedback.innerHTML = `❌ Неправильно. Правильный ответ: <b>${getCorrectText(q)}</b>`;
+  }
+
+  checkBtn.style.display = 'none';
+  nextBtn.style.display = 'block';
+  nextBtn.textContent = current === questions.length - 1 ? 'Показать результат' : 'Далее →';
+  answered = true;
+  if (navigator.vibrate) navigator.vibrate(isCorrect ? 50 : [50,50,50]);
+}
+
+function getCorrectText(q) {
+  if (q.type === "single") return q.options[q.correct];
+  if (q.type === "multi") return q.correct.map(i => q.options[i]).join('; ');
+  if (current === 8) return 'Махатма Ганди, идеология — гандизм (ненасильственное сопротивление, сатьяграха)';
+  if (current === 9) return 'Ататюрк — «отец турок» (отец турецкой нации)';
+  return '';
+}
+
+function nextQuestion() {
+  current++;
+  if (current < questions.length) renderQuestion();
+  else showResult();
+}
+
+function showResult() {
+  const total = scores.reduce((a,b)=>a+b,0);
+  const maxTotal = questions.reduce((sum, q) => {
+    if (q.type === "single") return sum + 1;
+    if (q.type === "multi") return sum + q.correct.length;
+    return sum + q.keywords.length;
+  }, 0);
+  const percent = Math.round((total / maxTotal) * 100);
+  const good = percent >= 60;
+
+  app.innerHTML = `
+    <div class="result">
+      <h2>Тест завершён!</h2>
+      <div class="score ${good ? 'good' : 'bad'}">${percent}%</div>
+      <p>Набрано баллов: <b>${total}</b> из <b>${maxTotal}</b></p>
+      <p style="font-size:14px;color:#888;margin-top:10px;">Часть А: по 1 баллу · Часть Б: по 1 баллу за верный вариант · Часть В: по 1 баллу за элемент</p>
+      <button onclick="location.reload()">Пройти заново</button>
+    </div>
+  `;
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
